@@ -1,76 +1,62 @@
 <?php
-// LAB 9 — Exception (bagian PHPUnit dikerjakan lokal, kirim tautan repositori)
+// LAB 10 — Dari class diagram ke kode (agregasi)
+// Diagram: Kelas "1" ◇—— "0..*" Siswa
 // Spesifikasi:
-//  - NilaiTidakValidException & SaldoTidakCukupException extends Exception
-//  - Siswa(): setNilai(int) melempar NilaiTidakValidException jika di luar 0–100
-//  - Rekening(float $saldo): tarik(float) melempar SaldoTidakCukupException; getSaldo(): float
-
-// TODO: dua custom exception
-// Custom Exception
-   class NilaiTidakValidException extends Exception {}
-   class SaldoTidakCukupException extends Exception {}
+//  - Siswa(string $nis, string $nama), getNama(): string
+//  - Kelas(string $nama): tambahSiswa(Siswa $s): void, jumlahSiswa(): int, daftarNama(): array
+// Kirim juga tautan file diagram (.png/.drawio) kelompok di kolom tautan.
 
 class Siswa
 {
     // TODO
-    private int $nilai = 0;
+    private string $nis;
+    private string $nama;
 
-    public function setNilai(int $nilai): void
+    public function __construct(string $nis, string $nama)
     {
-        if ($nilai < 0 || $nilai > 100) {
-            throw new NilaiTidakValidException("Nilai harus antara 0 sampai 100.");
-        }
-        $this->nilai = $nilai;
+        $this->nis = $nis;
+        $this->nama = $nama;
     }
 
-    public function getNilai(): int
+    public function getNama(): string
     {
-        return $this->nilai;
+        return $this->nama;
     }
 }
 
-class Rekening
+
+class Kelas
 {
     // TODO
-    private float $saldo;
+    private string $nama;
+    private array $siswaList = [];
 
-    public function __construct(float $saldo)
+    public function __construct(string $nama)
     {
-        $this->saldo = $saldo;
+        $this->nama = $nama;
     }
 
-    public function tarik(float $jumlah): void
+    public function tambahSiswa(Siswa $siswa): void
     {
-        if ($jumlah > $this->saldo) {
-            throw new SaldoTidakCukupException("Saldo tidak cukup untuk penarikan.");
+        $this->siswaList[] = $siswa;
+    }
+
+    public function jumlahSiswa(): int
+    {
+        return count($this->siswaList);
+    }
+
+    public function daftarNama(): array
+    {
+        $daftar = [];
+        foreach ($this->siswaList as $siswa) {
+            $daftar[] = $siswa->getNama();
         }
-        $this->saldo -= $jumlah;
+        return $daftar;
     }
-
-    public function getSaldo(): float
-    {
-        return $this->saldo;
-    }   
 }
-try {
-    $siswa = new Siswa();
-    $siswa->setNilai(85);
-    echo "Nilai siswa: " . $siswa->getNilai() . "<br>\n";
-} catch (NilaiTidakValidException $e) {
-    echo "Error: " . $e->getMessage() . "<br>\n";
-}
-
-try {
-    $rekening = new Rekening(500000);
-    $rekening->tarik(200000);
-    echo "Sisa saldo: " . $rekening->getSaldo() . "<br>\n";
-} catch (SaldoTidakCukupException $e) {
-    echo "Error: " . $e->getMessage() . "<br>\n";
-}
-
-// Coba setelah selesai (hapus tanda komentar):
-// try {
-//     (new Siswa())->setNilai(150);
-// } catch (NilaiTidakValidException $e) {
-//     echo 'Tertangkap: ' . $e->getMessage();
-// }
+    $siswa1 = new Siswa("204", "Canny");
+    $kelas = new Kelas("12 RPL");
+    $kelas->tambahSiswa($siswa1);
+    echo "Jumlah siswa: " . $kelas->jumlahSiswa() . "\n";
+    echo "Daftar nama: " . implode(', ', $kelas->daftarNama()) . "\n";
